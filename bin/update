@@ -1,0 +1,27 @@
+#!/usr/bin/env ruby
+# Brings data/chips.json up to date with the daily Open Food Facts deltas, from the point
+# recorded in data/state.json.
+#
+# Usage: OFF_USER_AGENT="chips-dataset/0.1 (contact email)" bin/update
+
+$LOAD_PATH.unshift(File.expand_path("../lib", __dir__))
+
+require "open_food_facts/downloader"
+require "open_food_facts/updater"
+
+DATA = File.expand_path("../data", __dir__)
+
+$stdout.sync = true # One line per delta, as soon as it is applied.
+
+user_agent = ENV["OFF_USER_AGENT"].to_s
+abort 'Set OFF_USER_AGENT to "chips-dataset/0.1 (contact email)", as Open Food Facts asks' if user_agent.strip.empty?
+
+begin
+  OpenFoodFacts::Updater.call(
+    dataset_path: File.join(DATA, "chips.json"),
+    state_path: File.join(DATA, "state.json"),
+    downloader: OpenFoodFacts::Downloader.new(user_agent:)
+  )
+rescue OpenFoodFacts::State::MissingError, OpenFoodFacts::PendingDeltas::GapError, OpenFoodFacts::Downloader::Error => error
+  abort error.message
+end

@@ -1,5 +1,6 @@
 -- Writes the en:crisps rows of the Open Food Facts Parquet export to rows.jsonl, in the
--- current folder. Run by bin/rebuild, which sets the variable parquet_url (signed CDN URL).
+-- current folder, and the date of the newest edit of the whole export to newest_edit.json.
+-- Run by bin/rebuild, which sets the variable parquet_url (signed CDN URL).
 -- It only extracts: the rules are in EntryBuilder.
 
 SET enable_progress_bar = false;
@@ -13,3 +14,7 @@ COPY (
   -- The export can repeat a code: keep its latest version.
   QUALIFY row_number() OVER (PARTITION BY code ORDER BY last_modified_t DESC) = 1
 ) TO 'rows.jsonl' (FORMAT json);
+
+COPY (
+  SELECT max(last_modified_t) AS newest_edit FROM read_parquet(getvariable('parquet_url'))
+) TO 'newest_edit.json' (FORMAT json);
