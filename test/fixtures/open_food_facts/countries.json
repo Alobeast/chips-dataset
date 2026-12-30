@@ -1,0 +1,79 @@
+{
+  "en:european-union": {
+    "name": {
+      "en": "European Union"
+    }
+  },
+  "en:france": {
+    "name": {
+      "en": "France"
+    },
+    "country_code_2": {
+      "en": "FR"
+    }
+  },
+  "en:guadeloupe": {
+    "name": {
+      "en": "Guadeloupe"
+    },
+    "country_code_2": {
+      "en": "GP"
+    }
+  },
+  "en:martinique": {
+    "name": {
+      "en": "Martinique"
+    },
+    "country_code_2": {
+      "en": "MQ"
+    }
+  },
+  "en:morocco": {
+    "name": {
+      "en": "Morocco"
+    },
+    "country_code_2": {
+      "en": "MA"
+    }
+  },
+  "en:netherlands": {
+    "name": {
+      "en": "Netherlands"
+    },
+    "country_code_2": {
+      "en": "NL"
+    }
+  },
+  "en:norway": {
+    "name": {
+      "en": "Norway"
+    },
+    "country_code_2": {
+      "en": "NO"
+    }
+  },
+  "en:reunion": {
+    "name": {
+      "en": "Réunion"
+    },
+    "country_code_2": {
+      "en": "RE"
+    }
+  },
+  "en:united-kingdom": {
+    "name": {
+      "en": "United Kingdom"
+    },
+    "country_code_2": {
+      "en": "UK"
+    }
+  },
+  "en:world": {
+    "name": {
+      "en": "World"
+    },
+    "country_code_2": {
+      "en": "world"
+    }
+  }
+}

@@ -1,0 +1,114 @@
+{
+  "code": "5053990161607",
+  "lang": "nl",
+  "product_name": "Pringles Paprika",
+  "brands": "Pringles",
+  "categories_tags": [
+    "en:plant-based-foods-and-beverages",
+    "en:plant-based-foods",
+    "en:snacks",
+    "en:cereals-and-potatoes",
+    "en:salty-snacks",
+    "en:appetizers",
+    "en:chips-and-fries",
+    "en:potatoes-and-their-products",
+    "en:crisps",
+    "en:salty-snacks-made-from-potato",
+    "en:stacked-extruded-potato-crisps"
+  ],
+  "countries_tags": [
+    "en:france",
+    "en:morocco",
+    "en:netherlands"
+  ],
+  "images": {
+    "selected": {
+      "front": {
+        "en": {
+          "rev": "51",
+          "sizes": {
+            "100": {
+              "w": 89,
+              "h": 100
+            },
+            "200": {
+              "w": 178,
+              "h": 200
+            },
+            "400": {
+              "w": 355,
+              "h": 400
+            },
+            "full": {
+              "w": 696,
+              "h": 784
+            }
+          }
+        },
+        "es": {
+          "rev": "48",
+          "sizes": {
+            "100": {
+              "w": 89,
+              "h": 100
+            },
+            "200": {
+              "w": 178,
+              "h": 200
+            },
+            "400": {
+              "w": 355,
+              "h": 400
+            },
+            "full": {
+              "w": 696,
+              "h": 784
+            }
+          }
+        },
+        "fr": {
+          "rev": "53",
+          "sizes": {
+            "100": {
+              "w": 89,
+              "h": 100
+            },
+            "200": {
+              "w": 178,
+              "h": 200
+            },
+            "400": {
+              "w": 355,
+              "h": 400
+            },
+            "full": {
+              "w": 696,
+              "h": 784
+            }
+          }
+        },
+        "ro": {
+          "rev": "104",
+          "sizes": {
+            "100": {
+              "w": 46,
+              "h": 100
+            },
+            "200": {
+              "w": 93,
+              "h": 200
+            },
+            "400": {
+              "w": 185,
+              "h": 400
+            },
+            "full": {
+              "w": 592,
+              "h": 1280
+            }
+          }
+        }
+      }
+    }
+  }
+}
