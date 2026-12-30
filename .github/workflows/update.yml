@@ -1,0 +1,70 @@
+name: Update the dataset
+
+on:
+  schedule:
+    # Every day at 10:23 UTC. Open Food Facts publishes the delta of the day around 07:00.
+    - cron: "23 10 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+# One update at a time; never cancel one in progress.
+concurrency:
+  group: update-dataset
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash # With pipefail: a failure of bin/update is not hidden by tee.
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      AUTHOR_NAME: Aloïs Beard
+      AUTHOR_EMAIL: ${{ vars.COMMIT_EMAIL }}
+
+    steps:
+      - name: Check the settings
+        run: |
+          test -n "$AUTHOR_EMAIL" || { echo "::error::The repository variable COMMIT_EMAIL is empty"; exit 1; }
+
+      # Always main, even when the workflow is run by hand from another branch.
+      - name: Checkout code
+        uses: actions/checkout@v7
+        with:
+          ref: main
+
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          bundler-cache: true
+
+      # The push below is made with GITHUB_TOKEN, which does not trigger the CI workflow.
+      - name: Run tests
+        run: bundle exec rake test
+
+      - name: Apply the missing deltas
+        env:
+          OFF_USER_AGENT: ${{ secrets.OFF_USER_AGENT }}
+        run: bin/update | tee "$RUNNER_TEMP/update.txt"
+
+      - name: Commit and push the changes
+        run: |
+          git add data
+          if git diff --cached --quiet; then
+            echo "No change, no commit"
+            exit 0
+          fi
+
+          # "Total, 2026-12-29 to 2026-12-30: +32 ~11 -0" gives
+          # "Update chips (2026-12-29 to 2026-12-30): +32 ~11 -0".
+          message="$(sed -nE 's/^Total, (.+): (.+)$/Update chips (\1): \2/p' "$RUNNER_TEMP/update.txt")"
+          test -n "$message" || { echo "::error::data/ changed, but bin/update printed no total"; exit 1; }
+
+          git config user.name "$AUTHOR_NAME"
+          git config user.email "$AUTHOR_EMAIL"
+          git commit -m "$message"
+          git push origin HEAD:main
