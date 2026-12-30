@@ -58,3 +58,10 @@ bundle exec rubocop   # lint
 OFF_USER_AGENT="chips-dataset/0.1 (contact email)" bin/rebuild              # latest export
 OFF_USER_AGENT="chips-dataset/0.1 (contact email)" bin/rebuild <revision>   # a given export
 ```
+
+`bin/update` then applies the daily Open Food Facts deltas published since, from the point recorded in
+`data/state.json`. The deltas are kept 14 days: after that, run `bin/rebuild` again.
+
+```sh
+OFF_USER_AGENT="chips-dataset/0.1 (contact email)" bin/update
+```

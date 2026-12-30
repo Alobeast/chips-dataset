@@ -1,6 +1,7 @@
 #!/usr/bin/env ruby
 # Rebuilds data/chips.json from scratch, from the Open Food Facts Parquet export, and records
-# the revision and the date in data/README.md.
+# the revision and the date in data/README.md, and the starting point of bin/update in
+# data/state.json.
 #
 # Usage: OFF_USER_AGENT="chips-dataset/0.1 (contact email)" bin/rebuild [revision]
 # Without a revision, it uses the latest export.
@@ -14,12 +15,14 @@ require "time"
 require "tmpdir"
 require "open_food_facts/countries_taxonomy"
 require "open_food_facts/rebuilder"
+require "open_food_facts/state"
 
 HUGGING_FACE_DATASET = "openfoodfacts/product-database"
 TAXONOMY_URL = "https://static.openfoodfacts.org/data/taxonomies/countries.json"
 ROOT = File.expand_path("..", __dir__)
 DATASET_PATH = File.join(ROOT, "data/chips.json")
 README_PATH = File.join(ROOT, "data/README.md")
+STATE_PATH = File.join(ROOT, "data/state.json")
 SQL_PATH = File.join(ROOT, "lib/open_food_facts/crisps_rows.sql")
 
 # The output is UTF-8 whatever the locale.
@@ -44,27 +47,37 @@ def signed_parquet_url(sha)
   headers[/^location:\s*(\S+)/i, 1] or abort "No redirect from #{url}"
 end
 
-def extract_rows(parquet_url, dir)
+# Writes rows.jsonl and newest_edit.json in the folder.
+def extract(parquet_url, dir)
   run("duckdb", "-no-agent", "-bail",
     "-cmd", "SET VARIABLE parquet_url = '#{parquet_url.gsub("'", "''")}'",
     "-c", ".read '#{SQL_PATH}'", chdir: dir)
-  File.join(dir, "rows.jsonl")
 end
 
-def readme(sha:, exported_at:, rebuilt_on:, report:)
+# The data of an export is a few hours older than its date on Hugging Face. The deltas must
+# start from the newest edit it holds, or the edits in between would be lost. A date in the
+# future (a wrong clock) is not trusted.
+def read_newest_edit(dir, exported_at)
+  timestamp = JSON.parse(File.read(File.join(dir, "newest_edit.json"), encoding: Encoding::UTF_8)).fetch("newest_edit")
+  [ Time.at(timestamp).utc, Time.iso8601(exported_at) ].min
+end
+
+def readme(sha:, exported_at:, newest_edit:, rebuilt_on:, report:)
   <<~MARKDOWN
     # Dataset
 
     `chips.json` holds a JSON array, sorted by `code`, with one product per line. The rules and
     the licenses are in the [README of the repository](../README.md).
 
-    This file is written by `bin/rebuild`: don't edit it by hand.
+    `bin/rebuild` writes it from scratch, then `bin/update` applies the daily deltas to it.
+    `state.json` records how far it is up to date. Don't edit these files by hand.
 
     ## Last full rebuild
 
     - Date: #{rebuilt_on}
     - Source: `food.parquet`, https://huggingface.co/datasets/#{HUGGING_FACE_DATASET}
     - Export revision: `#{sha}` (#{exported_at})
+    - Newest edit in the export: #{newest_edit.iso8601}. The deltas are applied from there.
     - Country codes: #{TAXONOMY_URL}, read on the date of the rebuild
     - Products at that date: #{report.count}
   MARKDOWN
@@ -78,18 +91,24 @@ sha = info.fetch("sha")
 exported_at = info.fetch("lastModified")
 puts "Revision: #{sha} (#{exported_at})"
 
+newest_edit = nil
 report = Dir.mktmpdir do |dir|
   taxonomy_path = File.join(dir, "countries.json")
   run("curl", "-fsS", "--compressed", "-A", user_agent, "-o", taxonomy_path, TAXONOMY_URL)
-  rows_path = extract_rows(signed_parquet_url(sha), dir)
+  extract(signed_parquet_url(sha), dir)
+  newest_edit = read_newest_edit(dir, exported_at)
 
   OpenFoodFacts::Rebuilder.call(
-    rows_path:, dataset_path: DATASET_PATH, taxonomy: OpenFoodFacts::CountriesTaxonomy.load(taxonomy_path)
+    rows_path: File.join(dir, "rows.jsonl"),
+    dataset_path: DATASET_PATH,
+    taxonomy: OpenFoodFacts::CountriesTaxonomy.load(taxonomy_path)
   )
 end
 
-File.write(README_PATH, readme(sha:, exported_at:, rebuilt_on: Time.now.utc.strftime("%Y-%m-%d"), report:))
+OpenFoodFacts::State.new(exported_at: newest_edit).write(STATE_PATH)
+File.write(README_PATH, readme(sha:, exported_at:, newest_edit:, rebuilt_on: Time.now.utc.strftime("%Y-%m-%d"), report:))
 
+puts "Newest edit: #{newest_edit.iso8601}"
 puts "Products: #{report.count}"
 puts "Rejections:"
 report.rejections.sort_by { |_reason, count| -count }.each { |reason, count| puts "  #{reason}: #{count}" }
