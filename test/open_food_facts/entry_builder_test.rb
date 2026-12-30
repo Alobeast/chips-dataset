@@ -169,7 +169,7 @@ module OpenFoodFacts
       end
 
       def fixture(name)
-        JSON.parse(File.read(File.join(FIXTURES, "#{name}.json")))
+        JSON.parse(File.read(File.join(FIXTURES, "#{name}.json"), encoding: "UTF-8"))
       end
 
       # The complete product, with some fields changed.
