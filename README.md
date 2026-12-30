@@ -4,7 +4,8 @@ A dataset of chips (crisps) packets from around the world: name, language, brand
 countries of sale. It feeds [ChipsGuessr](https://github.com/Alobeast/chipsguessr), a GeoGuessr for
 bags of chips.
 
-The repository is being set up: the dataset file is not published yet.
+The dataset is [`data/chips.json`](data/chips.json): a JSON array with one product per line, sorted by
+`code`. [`data/README.md`](data/README.md) gives the export it was last rebuilt from.
 
 ## Source and attribution
 
@@ -48,4 +49,12 @@ mise install
 bundle install
 bundle exec rake      # tests
 bundle exec rubocop   # lint
+```
+
+`bin/rebuild` rebuilds the dataset from the full Open Food Facts export. It needs curl and DuckDB
+(`brew install duckdb`). Open Food Facts asks for a User-Agent with a contact email:
+
+```sh
+OFF_USER_AGENT="chips-dataset/0.1 (contact email)" bin/rebuild              # latest export
+OFF_USER_AGENT="chips-dataset/0.1 (contact email)" bin/rebuild <revision>   # a given export
 ```
