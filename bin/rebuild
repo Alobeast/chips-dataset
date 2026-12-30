@@ -1,0 +1,95 @@
+#!/usr/bin/env ruby
+# Rebuilds data/chips.json from scratch, from the Open Food Facts Parquet export, and records
+# the revision and the date in data/README.md.
+#
+# Usage: OFF_USER_AGENT="chips-dataset/0.1 (contact email)" bin/rebuild [revision]
+# Without a revision, it uses the latest export.
+# Needs curl and DuckDB (brew install duckdb). It takes about 2 minutes.
+
+$LOAD_PATH.unshift(File.expand_path("../lib", __dir__))
+
+require "json"
+require "open3"
+require "time"
+require "tmpdir"
+require "open_food_facts/countries_taxonomy"
+require "open_food_facts/rebuilder"
+
+HUGGING_FACE_DATASET = "openfoodfacts/product-database"
+TAXONOMY_URL = "https://static.openfoodfacts.org/data/taxonomies/countries.json"
+ROOT = File.expand_path("..", __dir__)
+DATASET_PATH = File.join(ROOT, "data/chips.json")
+README_PATH = File.join(ROOT, "data/README.md")
+SQL_PATH = File.join(ROOT, "lib/open_food_facts/crisps_rows.sql")
+
+# The output is UTF-8 whatever the locale.
+def run(*command, chdir: ROOT)
+  output, status = Open3.capture2(*command, chdir:)
+  abort "#{command.first} failed" unless status.success?
+  output.force_encoding(Encoding::UTF_8)
+end
+
+# The commit of the export: its full id (sha) and its date (lastModified).
+def export_info(revision)
+  url = "https://huggingface.co/api/datasets/#{HUGGING_FACE_DATASET}"
+  url += "/revision/#{revision}" if revision
+  JSON.parse(run("curl", "-fsS", url))
+end
+
+# Every ranged read through the Hugging Face URL counts against its rate limit, while the
+# signed CDN URL it redirects to does not: resolve it once.
+def signed_parquet_url(sha)
+  url = "https://huggingface.co/datasets/#{HUGGING_FACE_DATASET}/resolve/#{sha}/food.parquet"
+  headers = run("curl", "-fsSI", url)
+  headers[/^location:\s*(\S+)/i, 1] or abort "No redirect from #{url}"
+end
+
+def extract_rows(parquet_url, dir)
+  run("duckdb", "-no-agent", "-bail",
+    "-cmd", "SET VARIABLE parquet_url = '#{parquet_url.gsub("'", "''")}'",
+    "-c", ".read '#{SQL_PATH}'", chdir: dir)
+  File.join(dir, "rows.jsonl")
+end
+
+def readme(sha:, exported_at:, rebuilt_on:, report:)
+  <<~MARKDOWN
+    # Dataset
+
+    `chips.json` holds a JSON array, sorted by `code`, with one product per line. The rules and
+    the licenses are in the [README of the repository](../README.md).
+
+    This file is written by `bin/rebuild`: don't edit it by hand.
+
+    ## Last full rebuild
+
+    - Date: #{rebuilt_on}
+    - Source: `food.parquet`, https://huggingface.co/datasets/#{HUGGING_FACE_DATASET}
+    - Export revision: `#{sha}` (#{exported_at})
+    - Country codes: #{TAXONOMY_URL}, read on the date of the rebuild
+    - Products at that date: #{report.count}
+  MARKDOWN
+end
+
+user_agent = ENV["OFF_USER_AGENT"].to_s
+abort 'Set OFF_USER_AGENT to "chips-dataset/0.1 (contact email)", as Open Food Facts asks' if user_agent.empty?
+
+info = export_info(ARGV.first)
+sha = info.fetch("sha")
+exported_at = info.fetch("lastModified")
+puts "Revision: #{sha} (#{exported_at})"
+
+report = Dir.mktmpdir do |dir|
+  taxonomy_path = File.join(dir, "countries.json")
+  run("curl", "-fsS", "--compressed", "-A", user_agent, "-o", taxonomy_path, TAXONOMY_URL)
+  rows_path = extract_rows(signed_parquet_url(sha), dir)
+
+  OpenFoodFacts::Rebuilder.call(
+    rows_path:, dataset_path: DATASET_PATH, taxonomy: OpenFoodFacts::CountriesTaxonomy.load(taxonomy_path)
+  )
+end
+
+File.write(README_PATH, readme(sha:, exported_at:, rebuilt_on: Time.now.utc.strftime("%Y-%m-%d"), report:))
+
+puts "Products: #{report.count}"
+puts "Rejections:"
+report.rejections.sort_by { |_reason, count| -count }.each { |reason, count| puts "  #{reason}: #{count}" }

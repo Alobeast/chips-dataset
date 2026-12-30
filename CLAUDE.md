@@ -67,4 +67,6 @@ picked), `data`, `ci`, `bug`.
 
 - `bundle exec rake`: run the tests (`rake test` is the default task)
 - `bundle exec ruby -Ilib -Itest test/foo_test.rb`: run a single file
+- `bin/rebuild [revision]`: rebuild `data/chips.json` from the Parquet export. The user runs it, with
+  `OFF_USER_AGENT` set in their own terminal (the email never goes in the repo or the session).
 - `bundle exec rubocop`: lint (rubocop-rails-omakase style; `-a` to autocorrect)
