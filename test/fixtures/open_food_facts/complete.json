@@ -1,0 +1,53 @@
+{
+  "code": "5053990199617",
+  "lang": "en",
+  "product_name": "Santa's Secret Flavour Limited Edition Potato Crisps",
+  "brands": "Kellogg's, Pringles",
+  "categories_tags": [
+    "en:plant-based-foods-and-beverages",
+    "en:plant-based-foods",
+    "en:snacks",
+    "en:cereals-and-potatoes",
+    "en:festive-foods",
+    "en:salty-snacks",
+    "en:appetizers",
+    "en:chips-and-fries",
+    "en:christmas-foods-and-drinks",
+    "en:potatoes-and-their-products",
+    "en:crisps",
+    "en:salty-snacks-made-from-potato",
+    "en:potato-crisps",
+    "en:flavoured-potato-crisps"
+  ],
+  "countries_tags": [
+    "en:norway",
+    "en:united-kingdom"
+  ],
+  "images": {
+    "selected": {
+      "front": {
+        "en": {
+          "rev": 26,
+          "sizes": {
+            "100": {
+              "h": 100,
+              "w": 34
+            },
+            "200": {
+              "h": 200,
+              "w": 68
+            },
+            "400": {
+              "h": 400,
+              "w": 135
+            },
+            "full": {
+              "h": 3000,
+              "w": 1014
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,70 @@
+{
+  "code": "8710438392418",
+  "lang": "de",
+  "product_name": "Pommes",
+  "brands": "McCain, Original",
+  "categories_tags": [
+    "en:plant-based-foods-and-beverages",
+    "en:plant-based-foods",
+    "en:cereals-and-potatoes",
+    "en:frozen-foods",
+    "en:chips-and-fries",
+    "en:potatoes-and-their-products",
+    "en:fries",
+    "en:frozen-fried-potatoes",
+    "en:potato-fries",
+    "en:frozen-potato-fries"
+  ],
+  "countries_tags": [
+    "en:france",
+    "en:germany"
+  ],
+  "images": {
+    "selected": {
+      "front": {
+        "fr": {
+          "rev": "13",
+          "sizes": {
+            "100": {
+              "h": 100,
+              "w": 75
+            },
+            "200": {
+              "h": 200,
+              "w": 150
+            },
+            "400": {
+              "h": 400,
+              "w": 300
+            },
+            "full": {
+              "h": 3264,
+              "w": 2448
+            }
+          }
+        },
+        "de": {
+          "rev": "58",
+          "sizes": {
+            "100": {
+              "h": 93,
+              "w": 100
+            },
+            "200": {
+              "h": 187,
+              "w": 200
+            },
+            "400": {
+              "h": 374,
+              "w": 400
+            },
+            "full": {
+              "h": 2118,
+              "w": 2268
+            }
+          }
+        }
+      }
+    }
+  }
+}
