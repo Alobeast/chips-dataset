@@ -36,8 +36,17 @@ The license covers the photo itself. Package designs and logos can still have th
 
 ## Automated commits
 
-Dataset updates are meant to be committed by a scheduled GitHub Action under the name of the
-maintainer, Aloïs Beard. Those commits are automated, not written by hand.
+A scheduled GitHub Action ([`update.yml`](.github/workflows/update.yml)) runs `bin/update` every day
+and saves the result on `main`. It commits under the name of the maintainer, Aloïs Beard, but those
+commits are automated, not written by hand.
+
+- They are named "Update chips (2026-12-29 to 2026-12-30): +32 ~11 -0": the dates of the deltas, then
+  the number of products added, updated and removed.
+- They only change `data/`: the dataset (`chips.json`) and how far it is up to date (`state.json`).
+- A day with nothing to apply gives no commit.
+
+The workflow needs two repository settings: the variable `COMMIT_EMAIL` (the author's GitHub noreply
+address) and the secret `OFF_USER_AGENT`.
 
 ## Development
 
