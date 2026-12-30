@@ -5,6 +5,9 @@ module OpenFoodFacts
   # The entry format is a contract with ChipsGuessr, whose Products::Importer reads it as is.
   # The taxonomy is the parsed countries.json of Open Food Facts.
   class EntryBuilder
+    # The keys of an entry, in the order of the contract. Each one is a method below.
+    KEYS = %w[code name lang brand image_url iso_codes].freeze
+
     CATEGORY = "en:crisps"
     IMAGES_URL = "https://images.openfoodfacts.org/images/products"
     IMAGE_SIZE = "400"
@@ -42,16 +45,8 @@ module OpenFoodFacts
         end
       end
 
-      # The order of the keys is part of the contract.
       def entry
-        {
-          "code" => code,
-          "name" => name,
-          "lang" => lang,
-          "brand" => brand,
-          "image_url" => image_url,
-          "iso_codes" => iso_codes
-        }
+        KEYS.to_h { |key| [ key, send(key) ] }
       end
 
       def crisps?

@@ -3,3 +3,6 @@
 
 # Ignore temporary files.
 /tmp/
+
+# Ignore the temporary file of a dataset write that was killed.
+/data/*.tmp
